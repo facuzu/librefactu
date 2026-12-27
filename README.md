@@ -239,6 +239,32 @@ página la olvida al cerrar la pestaña y la pedirá de nuevo al volver a entrar
 pruebas; en una plataforma pública debería guardarla cifrada el servidor de la plataforma, sin enviarla al
 navegador.
 
+### Capturas
+
+Hechas con el simulador y datos ficticios.
+
+**Listado de facturas**, con su estado y la respuesta de la AEAT:
+
+![Listado de facturas con las columnas Estado y AEAT](docs/capturas/facturas.png)
+
+**Factura emitida**, lista para imprimir, con sus rectificaciones:
+
+![Factura con su código QR y la lista de rectificaciones](docs/capturas/ver-factura.png)
+
+<details>
+<summary><b>Nueva factura</b></summary>
+
+![Formulario de una factura nueva con dos líneas y el resumen de importes](docs/capturas/nueva-factura.png)
+
+</details>
+
+<details>
+<summary><b>Rectificar una factura</b>, limitado a lo que queda pendiente</summary>
+
+![Formulario de una rectificativa con las rectificaciones ya hechas y lo pendiente en cada línea](docs/capturas/rectificar.png)
+
+</details>
+
 ## Configuración
 
 Todo se configura en `.env`. Las opciones están comentadas en `.env.example`.
