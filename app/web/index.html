@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'">
+<title>LIBRE*FACTU</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css?v=7">
+<script src="app.js?v=7" type="module"></script>
+</head>
+<body>
+
+<main id="acceso" class="acceso" hidden>
+  <h1><img src="logo.svg" alt="LIBRE*FACTU, código abierto" width="1080" height="260"></h1>
+  <form id="f-acceso" class="tarjeta">
+    <label>NIF del emisor <input name="nif" required autocomplete="off" spellcheck="false"></label>
+    <label>Clave del emisor <input name="clave" type="password" required autocomplete="off" placeholder="vf_…"></label>
+    <p class="nota">Se guarda solo en esta pestaña y se borra al cerrarla.</p>
+    <button class="principal">Entrar</button>
+    <p class="error" role="alert"></p>
+  </form>
+  <details class="tarjeta">
+    <summary>No tengo clave de emisor</summary>
+    <form id="f-clave">
+      <p class="nota">Créela con la clave de administración (<code>ADMIN_API_KEY</code> en <code>.env</code>), que no se guarda.</p>
+      <label>NIF del emisor <input name="nif" required autocomplete="off" spellcheck="false"></label>
+      <label>Clave de administración <input name="admin" type="password" required autocomplete="off"></label>
+      <button>Crear clave</button>
+      <p class="error" role="alert"></p>
+      <p id="clave-nueva" hidden>Copie la clave ahora, no se volverá a mostrar: <code></code></p>
+    </form>
+  </details>
+</main>
+
+<div id="programa" hidden>
+  <header class="barra">
+    <img class="logo" src="logo.svg" alt="LIBRE*FACTU" width="1080" height="260">
+    <div class="empresa"><strong id="emisor-nombre"></strong> <span id="emisor-nif" class="tenue"></span>
+      <button type="button" id="domicilio" class="enlace">Domicilio fiscal</button></div>
+    <nav>
+      <button type="button" data-vista="nueva">Nueva factura</button>
+      <button type="button" data-vista="borradores">Borradores</button>
+      <button type="button" data-vista="lista">Facturas</button>
+    </nav>
+    <div class="derecha"><span id="modo" class="chip"></span> <button type="button" id="salir" class="enlace">Salir</button></div>
+  </header>
+  <p id="bloqueo" class="aviso" role="alert" hidden></p>
+
+  <main id="v-nueva" class="vista">
+    <form id="f-factura" novalidate>
+      <div class="columna">
+        <h1 id="titulo">Nueva factura</h1>
+
+        <section class="tarjeta" id="s-tipo">
+          <fieldset class="segmentos" id="clases">
+            <legend>Documento</legend>
+            <label><input type="radio" name="clase" value="F1" checked><span>Factura</span></label>
+            <label><input type="radio" name="clase" value="F2"><span>Ticket</span></label>
+            <label><input type="radio" name="clase" value="R"><span>Rectificativa</span></label>
+          </fieldset>
+          <div class="rejilla solo-r">
+            <label class="ancho" id="l-original">Factura original <select name="original"></select></label>
+            <label class="solo-rf">Motivo
+              <select name="motivo">
+                <option value="R1">Devolución, descuento o error en IVA (R1)</option>
+                <option value="R2">Cliente en concurso de acreedores (R2)</option>
+                <option value="R3">Crédito incobrable (R3)</option>
+                <option value="R4">Otras causas (R4)</option>
+              </select></label>
+            <label>Método
+              <select name="metodo">
+                <option value="I">Por diferencias: solo lo que cambia</option>
+                <option value="S">Por sustitución: importes correctos completos</option>
+              </select></label>
+          </div>
+          <div id="previas" class="previas" hidden></div>
+          <div class="rejilla">
+            <label>Fecha de expedición <input name="fecha" type="date" readonly tabindex="-1"></label>
+            <label>Fecha del servicio, si es otra <input name="fecha_operacion" type="date"></label>
+            <label class="ancho">Descripción general <input name="descripcion" maxlength="500" required placeholder="Servicios de consultoría de diciembre"></label>
+          </div>
+        </section>
+
+        <section class="tarjeta" id="s-cliente">
+          <h2>Cliente</h2>
+          <div class="rejilla">
+            <label class="ancho">Nombre o razón social <input name="cliente_nombre" maxlength="120"></label>
+            <label>Identificación
+              <select name="cliente_tipo">
+                <option value="nif">NIF español</option>
+                <option value="02">NIF-IVA (UE)</option>
+                <option value="03">Pasaporte</option>
+                <option value="04">Documento oficial de su país</option>
+                <option value="05">Certificado de residencia</option>
+                <option value="06">Otro documento</option>
+              </select></label>
+            <label>Número <input name="cliente_id" maxlength="20" spellcheck="false" autocomplete="off"></label>
+            <label id="l-pais">País (2 letras) <input name="cliente_pais" maxlength="2" placeholder="FR" autocomplete="off"></label>
+            <label class="ancho">Dirección <span class="tenue">(solo para imprimir)</span> <input name="cliente_direccion" maxlength="200"></label>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Líneas</h2>
+          <div id="lineas"></div>
+          <button type="button" id="anadir">Añadir línea</button>
+        </section>
+      </div>
+
+      <aside class="tarjeta resumen">
+        <h2>Resumen</h2>
+        <table id="tabla-resumen"><tbody></tbody></table>
+        <p class="nota" id="nota-pendiente" hidden></p>
+        <label>Retención IRPF
+          <select name="irpf">
+            <option value="0">Sin retención</option><option value="7">7 %</option>
+            <option value="15">15 %</option><option value="19">19 %</option>
+          </select></label>
+        <p class="nota" id="nota-irpf" hidden>La retención se imprime, pero no se comunica a la AEAT.</p>
+        <button class="principal" id="emitir">Emitir factura</button>
+        <button type="button" id="guardar">Guardar borrador</button>
+        <p class="nota" id="guardado" role="status"></p>
+        <button type="button" class="enlace" id="descartar">Vaciar formulario</button>
+        <div id="errores" class="error" role="alert"></div>
+        <details><summary>Datos que se envían</summary><pre id="json"></pre></details>
+      </aside>
+    </form>
+  </main>
+
+  <main id="v-borradores" class="vista" hidden>
+    <h1>Borradores</h1>
+    <p class="nota">No tienen número ni se envían a la AEAT hasta que los emita.</p>
+    <p class="error" id="error-borradores" role="alert"></p>
+    <div class="desliza"><table class="listado">
+      <thead><tr><th>Cliente o descripción</th><th>Documento</th><th>Guardado</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody id="filas-borradores"></tbody></table></div>
+    <p id="sin-borradores" class="tenue" hidden>No hay borradores.</p>
+  </main>
+
+  <main id="v-lista" class="vista" hidden>
+    <div class="cabecera-lista"><h1>Facturas</h1>
+      <input id="buscar" type="search" placeholder="Buscar número o referencia" aria-label="Buscar">
+      <button type="button" id="recargar">Actualizar</button></div>
+    <p class="error" id="error-lista" role="alert"></p>
+    <div class="desliza"><table class="listado">
+      <thead><tr><th>Número</th><th>Fecha</th><th class="num">Total</th><th>Estado</th><th>AEAT</th><th></th></tr></thead>
+      <tbody id="filas"></tbody></table></div>
+    <p id="vacio" class="tenue" hidden>No hay facturas que mostrar.</p>
+  </main>
+
+  <main id="v-documento" class="vista" hidden>
+    <div class="acciones no-imprimir">
+      <button type="button" class="principal" id="imprimir">Imprimir o guardar PDF</button>
+      <button type="button" id="otra">Nueva factura</button>
+    </div>
+    <section id="rectificaciones" class="tarjeta previas no-imprimir" hidden></section>
+    <article id="documento" class="papel"></article>
+  </main>
+</div>
+
+<dialog id="dialogo"><form method="dialog">
+  <h2></h2><p></p>
+  <div class="acciones"><button value="no">Volver</button><button value="si" class="principal"></button></div>
+</form></dialog>
+<dialog id="d-domicilio"><form>
+  <h2>Domicilio fiscal</h2>
+  <p class="nota">Aparece como dirección del emisor en sus facturas, en pantalla y en el PDF. No se envía a la AEAT.</p>
+  <label>Dirección <input name="direccion" required maxlength="200" pattern=".*\S.*" autocomplete="street-address" placeholder="Calle, número, piso"></label>
+  <div class="rejilla">
+    <label>Código postal <input name="codigo_postal" required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Cinco cifras" autocomplete="postal-code"></label>
+    <label>Municipio <input name="municipio" required maxlength="100" pattern=".*\S.*" autocomplete="address-level2"></label>
+    <label>Provincia <input name="provincia" required maxlength="100" pattern=".*\S.*" autocomplete="address-level1"></label>
+  </div>
+  <p class="error" role="alert"></p>
+  <div class="acciones"><button type="button" id="domicilio-no">Ahora no</button><button class="principal">Guardar</button></div>
+</form></dialog>
+</body>
+</html>

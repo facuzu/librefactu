@@ -1,0 +1,52 @@
+# Configuración con claves y datos propios
+.env
+.env.*
+!.env.example
+
+# Certificados y claves privadas
+*.pem
+*.p12
+*.pfx
+*.key
+*.cer
+*.crt
+*.der
+*.jks
+
+# Facturas emitidas, bases de datos y sus copias
+output/
+data/
+*.db
+*.db-*
+*.sqlite*
+
+# Documentos de la AEAT (los XSD que usa el programa están en app/schemas/)
+Documentos AEAT/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Registros y temporales
+*.log
+*.tmp
+*.bak
+~$*
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 260" width="1080" height="260">
+  <defs>
+    <style>
+      .wordmark {
+        font-family: 'Montserrat', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        font-weight: 800;
+        font-size: 98px;
+        letter-spacing: -2px;
+      }
+      .tagline {
+        font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        font-weight: 500;
+        font-size: 28px;
+        letter-spacing: 1px;
+        fill: #111827;
+      }
+    </style>
+  </defs>
+
+  
+  <rect width="1080" height="260" fill="#FFFFFF" />
+
+  
+  <g transform="translate(50, 38)">
+    
+    <path d="M 38 78 C -8 108, -14 148, 22 162 C 12 146, 12 118, 46 92 Z" fill="#E34A27" />
+
+    
+    <path d="M 18 12 L 88 12 L 154 176 L 86 176 Z" fill="#0B5394" />
+
+    
+    <path d="M 18 12 L 58 12 L 118 160 L 86 176 Z" fill="#09467E" opacity="0.25" />
+
+    
+    <path d="M 52 94 L 78 122 L 122 68" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="square" stroke-linejoin="miter" />
+
+    
+    <path d="M 18 158 C 52 178, 126 144, 152 72 C 164 114, 134 166, 72 184 C 42 192, 16 178, 12 154 Z" fill="#F9C832" />
+
+    
+    <g transform="translate(128, 36)" fill="#E34A27">
+      <rect x="-4" y="-17" width="8" height="34" rx="1.5" />
+      <rect x="-4" y="-17" width="8" height="34" rx="1.5" transform="rotate(60)" />
+      <rect x="-4" y="-17" width="8" height="34" rx="1.5" transform="rotate(120)" />
+    </g>
+  </g>
+
+  
+  <text x="230" y="148" class="wordmark">
+    <tspan fill="#0E2E52">LIBRE</tspan>
+  </text>
+
+  
+  <g transform="translate(578, 114)" fill="#E34A27">
+    <rect x="-5.5" y="-25" width="11" height="50" rx="1.5" />
+    <rect x="-5.5" y="-25" width="11" height="50" rx="1.5" transform="rotate(60)" />
+    <rect x="-5.5" y="-25" width="11" height="50" rx="1.5" transform="rotate(120)" />
+  </g>
+
+  <text x="614" y="148" class="wordmark">
+    <tspan fill="#0077B6">FACTU</tspan>
+  </text>
+
+  
+  <g transform="translate(237, 182)" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="6" y1="9" x2="6" y2="27" />
+    <path d="M 6 21 C 14 21, 22 18, 22 9" />
+    <circle cx="6" cy="5" r="4" fill="#FFFFFF" />
+    <circle cx="22" cy="5" r="4" fill="#FFFFFF" />
+    <circle cx="6" cy="30" r="4" fill="#FFFFFF" />
+  </g>
+
+  
+  <text x="277" y="210" class="tagline">CÓDIGO ABIERTO</text>
+</svg>
